@@ -307,4 +307,45 @@ public class IndexModel(IFreebetRepository repository, IReminderPauseStore remin
 
         return RedirectToPage("./Index");
     }
+
+    public IReadOnlyList<int?> GetVisiblePages()
+    {
+        if (TotalPages <= 7)
+        {
+            return Enumerable.Range(1, TotalPages)
+                .Select(p => (int?)p)
+                .ToList();
+        }
+
+        if (PageNumber <= 4)
+        {
+            return [1, 2, 3, 4, 5, null, TotalPages];
+        }
+
+        if (PageNumber >= TotalPages - 3)
+        {
+            return [1, null, TotalPages - 4, TotalPages - 3, TotalPages - 2, TotalPages - 1, TotalPages];
+        }
+
+        return [1, null, PageNumber - 1, PageNumber, PageNumber + 1, null, TotalPages];
+    }
+
+    public Dictionary<string, string> GetPageRoute(int pageNumber)
+    {
+        var route = new Dictionary<string, string>
+        {
+            ["pageNumber"] = pageNumber.ToString(),
+            ["sortDescending"] = SortDescending.ToString().ToLowerInvariant(),
+            ["statusFilter"] = StatusFilter,
+            ["accountFilter"] = AccountFilter,
+            ["playerFilter"] = PlayerFilter
+        };
+
+        if (!string.IsNullOrEmpty(SortBy))
+        {
+            route["sortBy"] = SortBy;
+        }
+
+        return route;
+    }
 }

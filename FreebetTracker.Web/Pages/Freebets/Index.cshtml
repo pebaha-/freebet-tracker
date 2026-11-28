@@ -343,52 +343,49 @@
                     (@Model.FilteredCount freebets)
                 </span>
 
-                <ul class="pagination mb-0">
-                    <li class="page-item @(Model.PageNumber == 1 ? "disabled" : "")">
-                        <a class="page-link"
-                           asp-page="./Index"
-                           asp-route-pageNumber="@(Model.PageNumber - 1)"
-                           asp-route-sortBy="@Model.SortBy"
-                           asp-route-sortDescending="@Model.SortDescending"
-                           asp-route-statusFilter="@Model.StatusFilter"
-                           asp-route-accountFilter="@Model.AccountFilter"
-                           asp-route-playerFilter="@Model.PlayerFilter"
-                           aria-label="Forrige side">
-                            Forrige
-                        </a>
-                    </li>
-
-                    @for (var currentPage = 1; currentPage <= Model.TotalPages; currentPage++)
-                    {
-                        <li class="page-item @(currentPage == Model.PageNumber ? "active" : "")">
+                @if (Model.TotalPages > 1)
+                {
+                    <ul class="pagination mb-0 flex-wrap justify-content-center">
+                        <li class="page-item @(Model.PageNumber == 1 ? "disabled" : "")">
                             <a class="page-link"
                                asp-page="./Index"
-                               asp-route-pageNumber="@currentPage"
-                               asp-route-sortBy="@Model.SortBy"
-                               asp-route-sortDescending="@Model.SortDescending"
-                               asp-route-statusFilter="@Model.StatusFilter"
-                               asp-route-accountFilter="@Model.AccountFilter"
-                               asp-route-playerFilter="@Model.PlayerFilter"
-                               aria-current="@(currentPage == Model.PageNumber ? "page" : null)">
-                                @currentPage
+                               asp-all-route-data="Model.GetPageRoute(Model.PageNumber - 1)"
+                               aria-label="Forrige side">
+                                Forrige
                             </a>
                         </li>
-                    }
 
-                    <li class="page-item @(Model.PageNumber == Model.TotalPages ? "disabled" : "")">
-                        <a class="page-link"
-                           asp-page="./Index"
-                           asp-route-pageNumber="@(Model.PageNumber + 1)"
-                           asp-route-sortBy="@Model.SortBy"
-                           asp-route-sortDescending="@Model.SortDescending"
-                           asp-route-statusFilter="@Model.StatusFilter"
-                           asp-route-accountFilter="@Model.AccountFilter"
-                           asp-route-playerFilter="@Model.PlayerFilter"
-                           aria-label="Næste side">
-                            Næste
-                        </a>
-                    </li>
-                </ul>
+                        @foreach (var pageItem in Model.GetVisiblePages())
+                        {
+                            if (pageItem is null)
+                            {
+                                <li class="page-item disabled" aria-hidden="true">
+                                    <span class="page-link">…</span>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="page-item @(pageItem == Model.PageNumber ? "active" : "")">
+                                    <a class="page-link"
+                                       asp-page="./Index"
+                                       asp-all-route-data="Model.GetPageRoute(pageItem.Value)"
+                                       aria-current="@(pageItem == Model.PageNumber ? "page" : null)">
+                                        @pageItem
+                                    </a>
+                                </li>
+                            }
+                        }
+
+                        <li class="page-item @(Model.PageNumber == Model.TotalPages ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-page="./Index"
+                               asp-all-route-data="Model.GetPageRoute(Model.PageNumber + 1)"
+                               aria-label="Næste side">
+                                Næste
+                            </a>
+                        </li>
+                    </ul>
+                }
             </div>
         </nav>
     }

@@ -27,7 +27,12 @@ public sealed class IndexModelTests
 
         var model = new IndexModel(repository, reminderPauseStore);
 
-        await model.OnGetAsync("ExpiryDate", sortDescending: false, "All", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "ExpiryDate",
+            sortDescending: false,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         CollectionAssert.AreEqual(new[] { "early", "middle", "late" }, model.Freebets.Select(f => f.Id).ToArray());
     }
@@ -39,7 +44,12 @@ public sealed class IndexModelTests
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(repository, reminderPauseStore);
 
-        await model.OnGetAsync("ExpiryDate", sortDescending: false, "All", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "ExpiryDate",
+            sortDescending: false,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         Assert.IsNotNull(model.Freebets);
         Assert.HasCount(0, model.Freebets);
@@ -58,7 +68,12 @@ public sealed class IndexModelTests
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(repository, reminderPauseStore);
 
-        await model.OnGetAsync("ExpiryDate", sortDescending: false, "All", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "ExpiryDate",
+            sortDescending: false,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         CollectionAssert.AreEqual(new[] { "late", "early" }, repository.Freebets.Select(f => f.Id).ToArray());
     }
@@ -74,7 +89,13 @@ public sealed class IndexModelTests
         var tempData = new TempDataDictionary(new DefaultHttpContext(), Mock.Of<ITempDataProvider>());
         model.TempData = tempData;
 
-        var result = await model.OnPostDeleteAsync("test-id", "ExpiryDate", false, "All", null, null, 1, CancellationToken.None);
+        var result = await model.OnPostDeleteAsync(
+            id: "test-id",
+            sortBy: "ExpiryDate",
+            sortDescending: false,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         Assert.IsInstanceOfType<RedirectToPageResult>(result);
 
@@ -91,7 +112,13 @@ public sealed class IndexModelTests
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(repository, reminderPauseStore);
 
-        var result = await model.OnPostDeleteAsync("missing-id", "ExpiryDate", false, "All", null, null, 1, CancellationToken.None);
+        var result = await model.OnPostDeleteAsync(
+            id: "missing-id",
+            sortBy: "ExpiryDate",
+            sortDescending: false,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         Assert.IsInstanceOfType<NotFoundResult>(result);
         Assert.HasCount(0, repository.Freebets);
@@ -111,7 +138,12 @@ public sealed class IndexModelTests
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(repository, reminderPauseStore);
 
-        await model.OnGetAsync("Amount", false, "All", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "Amount",
+            sortDescending: false,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         CollectionAssert.AreEqual(
             new[] { "low", "middle", "high" },
@@ -133,7 +165,12 @@ public sealed class IndexModelTests
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(repository, reminderPauseStore);
 
-        await model.OnGetAsync("Amount", true, "All", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "Amount",
+            sortDescending: true,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         CollectionAssert.AreEqual(new[] { "high", "middle", "low" }, model.Freebets.Select(f => f.Id).ToArray());
     }
@@ -152,7 +189,12 @@ public sealed class IndexModelTests
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(repository, reminderPauseStore);
 
-        await model.OnGetAsync("Account", false, "All", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "Account",
+            sortDescending: false,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         CollectionAssert.AreEqual(new[] { "b", "a", "c" }, model.Freebets.Select(f => f.Id).ToArray());
     }
@@ -171,7 +213,12 @@ public sealed class IndexModelTests
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(repository, reminderPauseStore);
 
-        await model.OnGetAsync("Account", true, "All", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "Account",
+            sortDescending: true,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         CollectionAssert.AreEqual(new[] { "c", "a", "b" }, model.Freebets.Select(f => f.Id).ToArray());
     }
@@ -190,7 +237,12 @@ public sealed class IndexModelTests
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(repository, reminderPauseStore);
 
-        await model.OnGetAsync("Player", false, "All", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "Player",
+            sortDescending: false,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         CollectionAssert.AreEqual(new[] { "a", "b", "c" }, model.Freebets.Select(f => f.Id).ToArray());
     }
@@ -209,7 +261,12 @@ public sealed class IndexModelTests
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(repository, reminderPauseStore);
 
-        await model.OnGetAsync("Player", true, "All", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "Player",
+            sortDescending: true,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         CollectionAssert.AreEqual(new[] { "c", "b", "a" }, model.Freebets.Select(f => f.Id).ToArray());
     }
@@ -228,7 +285,12 @@ public sealed class IndexModelTests
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(repository, reminderPauseStore);
 
-        await model.OnGetAsync("Terms", false, "All", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "Terms",
+            sortDescending: false,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         CollectionAssert.AreEqual(new[] { "a", "m", "z" }, model.Freebets.Select(f => f.Id).ToArray());
     }
@@ -247,7 +309,12 @@ public sealed class IndexModelTests
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(repository, reminderPauseStore);
 
-        await model.OnGetAsync("Terms", true, "All", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "Terms",
+            sortDescending: true,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         CollectionAssert.AreEqual(new[] { "z", "m", "a" }, model.Freebets.Select(f => f.Id).ToArray());
     }
@@ -266,7 +333,12 @@ public sealed class IndexModelTests
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(repository, reminderPauseStore);
 
-        await model.OnGetAsync("Terms", false, "All", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "Terms",
+            sortDescending: false,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         CollectionAssert.AreEqual(new[] { "without-terms", "other-terms", "with-terms" }, model.Freebets.Select(f => f.Id).ToArray());
     }
@@ -284,7 +356,12 @@ public sealed class IndexModelTests
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(repository, reminderPauseStore);
 
-        await model.OnGetAsync("IsUsed", false, "All", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "IsUsed",
+            sortDescending: false,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         CollectionAssert.AreEqual(new[] { "unused", "used" }, model.Freebets.Select(f => f.Id).ToArray());
     }
@@ -302,7 +379,12 @@ public sealed class IndexModelTests
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(repository, reminderPauseStore);
 
-        await model.OnGetAsync("IsUsed", true, "All", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "IsUsed",
+            sortDescending: true,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         CollectionAssert.AreEqual(new[] { "used", "unused" }, model.Freebets.Select(f => f.Id).ToArray());
     }
@@ -320,7 +402,12 @@ public sealed class IndexModelTests
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(repository, reminderPauseStore);
 
-        await model.OnGetAsync("UnknownColumn", false, "All", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "UnknownColumn",
+            sortDescending: false,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         Assert.AreEqual("ExpiryDate", model.SortBy);
         CollectionAssert.AreEqual(new[] { "early", "late" }, model.Freebets.Select(f => f.Id).ToArray());
@@ -339,7 +426,12 @@ public sealed class IndexModelTests
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(repository, reminderPauseStore);
 
-        await model.OnGetAsync("ExpiryDate", false, "Unused", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "ExpiryDate",
+            sortDescending: false,
+            statusFilter: "Unused",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         Assert.AreEqual("Unused", model.StatusFilter);
         CollectionAssert.AreEqual(new[] { "unused" }, model.Freebets.Select(f => f.Id).ToArray());
@@ -358,7 +450,12 @@ public sealed class IndexModelTests
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(repository, reminderPauseStore);
 
-        await model.OnGetAsync("ExpiryDate", false, "Used", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "ExpiryDate",
+            sortDescending: false,
+            statusFilter: "Used",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         Assert.AreEqual("Used", model.StatusFilter);
         CollectionAssert.AreEqual(new[] { "used" }, model.Freebets.Select(f => f.Id).ToArray());
@@ -376,7 +473,12 @@ public sealed class IndexModelTests
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(repository, reminderPauseStore);
 
-        await model.OnGetAsync("ExpiryDate", false, "UNUSED", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "ExpiryDate",
+            sortDescending: false,
+            statusFilter: "UNUSED",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         Assert.AreEqual("Unused", model.StatusFilter);
         Assert.HasCount(1, model.Freebets);
@@ -395,7 +497,12 @@ public sealed class IndexModelTests
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(repository, reminderPauseStore);
 
-        await model.OnGetAsync("ExpiryDate", false, "invalid", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "ExpiryDate",
+            sortDescending: false,
+            statusFilter: "invalid",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         Assert.AreEqual("Unused", model.StatusFilter);
         Assert.HasCount(1, model.Freebets);
@@ -416,7 +523,12 @@ public sealed class IndexModelTests
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(new FakeFreebetRepository(), reminderPauseStore);
 
-        await model.OnGetAsync("Amount", true, "All", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "Amount",
+            sortDescending: true,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         Assert.IsFalse(model.NextSortDescending("Amount"));
     }
@@ -427,7 +539,12 @@ public sealed class IndexModelTests
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(new FakeFreebetRepository(), reminderPauseStore);
 
-        await model.OnGetAsync("Amount", true, "All", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "Amount",
+            sortDescending: true,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         Assert.IsFalse(model.NextSortDescending("Account"));
     }
@@ -438,11 +555,21 @@ public sealed class IndexModelTests
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(new FakeFreebetRepository(), reminderPauseStore);
 
-        await model.OnGetAsync("Amount", false, "All", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "Amount",
+            sortDescending: false,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
         Assert.AreEqual(" ▲", model.SortIndicator("Amount"));
         Assert.AreEqual(string.Empty, model.SortIndicator("Account"));
 
-        await model.OnGetAsync("Amount", true, "All", null, null, 1, CancellationToken.None);
+        await model.OnGetAsync(
+            sortBy: "Amount",
+            sortDescending: true,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
         Assert.AreEqual(" ▼", model.SortIndicator("Amount"));
     }
 
@@ -455,7 +582,13 @@ public sealed class IndexModelTests
 
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(repository, reminderPauseStore);
-        var result = await model.OnPostMarkAsUsedAsync("test-id", "Amount", true, "All", null, null, 1, CancellationToken.None);
+        var result = await model.OnPostMarkAsUsedAsync(
+            id: "test-id",
+            sortBy: "Amount",
+            sortDescending: true,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         Assert.IsInstanceOfType<RedirectToPageResult>(result);
 
@@ -474,7 +607,13 @@ public sealed class IndexModelTests
         var repository = new FakeFreebetRepository();
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(repository, reminderPauseStore);
-        var result = await model.OnPostMarkAsUsedAsync("missing-id", "ExpiryDate", false, "All", null, null, 1, CancellationToken.None);
+        var result = await model.OnPostMarkAsUsedAsync(
+            id: "missing-id",
+            sortBy: "ExpiryDate",
+            sortDescending: false,
+            statusFilter: "All",
+            accountFilter: null,
+            cancellationToken: CancellationToken.None);
 
         Assert.IsInstanceOfType<NotFoundResult>(result);
     }

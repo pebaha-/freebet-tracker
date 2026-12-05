@@ -107,15 +107,10 @@
             </colgroup>
             <thead class="table-light">
                 <tr>
-
                     <th scope="col">
                         <div class="d-flex flex-column gap-1">
                             <a asp-page="./Index"
-                               asp-route-sortBy="Account"
-                               asp-route-sortDescending="@Model.NextSortDescending("Account")"
-                               asp-route-statusFilter="@Model.StatusFilter"
-                               asp-route-accountFilter="@Model.AccountFilter"
-                               asp-route-playerFilter="@Model.PlayerFilter"
+                               asp-all-route-data='Model.GetSortRoute("Account")'
                                class="text-decoration-none text-reset">
                                 @Model.SortIndicator("Account")
                             </a>
@@ -126,23 +121,76 @@
                                        value="@Model.SortDescending.ToString().ToLowerInvariant()" />
                                 <input type="hidden" name="statusFilter" value="@Model.StatusFilter" />
                                 <input type="hidden" name="playerFilter" value="@Model.PlayerFilter" />
+                                <input type="hidden" name="accountFilterSubmitted" value="true" />
 
-                                <select name="accountFilter"
-                                        class="form-select form-select-sm"
-                                        aria-label="Filtrér efter konto"
-                                        onchange="this.form.submit()">
-                                    <option value="All"
-                                            selected="@(Model.AccountFilter == "All")">
-                                        Alle konti
-                                    </option>
-                                    @foreach (var account in Model.AccountOptions)
-                                    {
-                                        <option value="@account"
-                                                selected="@(Model.AccountFilter == account)">
-                                            @account
-                                        </option>
-                                    }
-                                </select>
+                                <div class="dropdown">
+                                    <button class="form-select form-select-sm text-start"
+                                            type="button"
+                                            id="accountFilterDropdown"
+                                            data-bs-toggle="dropdown"
+                                            data-bs-auto-close="outside"
+                                            data-bs-popper-config='{"strategy":"fixed"}'
+                                            aria-expanded="false"
+                                            aria-label="Filtrér efter konto">
+                                        @if (Model.IsAllAccountsSelected)
+                                        {
+                                            <span>Alle konti valgt</span>
+                                        }
+                                        else if (Model.AccountFilter.Count == 0)
+                                        {
+                                            <span>Ingen konti valgt</span>
+                                        }
+                                        else if (Model.AccountFilter.Count == 1)
+                                        {
+                                            <span>@Model.AccountFilter[0]</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@Model.AccountFilter.Count konti valgt</span>
+                                        }
+                                    </button>
+
+                                    <div class="dropdown-menu p-2 shadow-sm fw-normal"
+                                         aria-labelledby="accountFilterDropdown"
+                                         style="min-width: 220px;">
+                                        <div class="px-2 py-1" style="max-height: 240px; overflow-y: auto;">
+                                            @{
+                                                var index = 0;
+                                            }
+                                            @foreach (var account in Model.AccountOptions)
+                                            {
+                                                var checkboxId = $"accountFilter_{index++}";
+                                                <div class="form-check">
+                                                    <input class="form-check-input"
+                                                           type="checkbox"
+                                                           name="accountFilter"
+                                                           value="@account"
+                                                           id="@checkboxId"
+                                                           checked="@Model.AccountFilter.Contains(account, StringComparer.OrdinalIgnoreCase)" />
+                                                    <label class="form-check-label fw-normal d-block text-truncate" for="@checkboxId">
+                                                        @account
+                                                    </label>
+                                                </div>
+                                            }
+                                        </div>
+
+                                        <hr class="dropdown-divider my-2" />
+
+                                        <div class="d-flex justify-content-between gap-2">
+                                            <button type="submit" class="btn btn-primary btn-sm flex-grow-1">
+                                                Anvend
+                                            </button>
+                                            @if (!Model.IsAllAccountsSelected)
+                                            {
+                                                <button type="button"
+                                                        class="btn btn-outline-secondary btn-sm"
+                                                        onclick="this.closest('.dropdown-menu').querySelectorAll('input[type=checkbox]').forEach(cb => cb.checked = true); this.form.submit();">
+                                                    Nulstil
+                                                </button>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
                             </form>
                         </div>
                     </th>
@@ -150,11 +198,7 @@
                     <th scope="col">
                         <div class="d-flex flex-column gap-1">
                             <a asp-page="./Index"
-                               asp-route-sortBy="Player"
-                               asp-route-sortDescending="@Model.NextSortDescending("Player")"
-                               asp-route-statusFilter="@Model.StatusFilter"
-                               asp-route-accountFilter="@Model.AccountFilter"
-                               asp-route-playerFilter="@Model.PlayerFilter"
+                               asp-all-route-data='Model.GetSortRoute("Player")'
                                class="text-decoration-none text-reset">
                                 @Model.SortIndicator("Player")
                             </a>
@@ -164,7 +208,14 @@
                                 <input type="hidden" name="sortDescending"
                                        value="@Model.SortDescending.ToString().ToLowerInvariant()" />
                                 <input type="hidden" name="statusFilter" value="@Model.StatusFilter" />
-                                <input type="hidden" name="accountFilter" value="@Model.AccountFilter" />
+                                @if (!Model.IsAllAccountsSelected)
+                                {
+                                    <input type="hidden" name="accountFilterSubmitted" value="true" />
+                                    @foreach (var account in Model.AccountFilter)
+                                    {
+                                        <input type="hidden" name="accountFilter" value="@account" />
+                                    }
+                                }
 
                                 <select name="playerFilter"
                                         class="form-select form-select-sm"
@@ -187,33 +238,21 @@
                     </th>
                     <th scope="col" class="text-end">
                         <a asp-page="./Index"
-                           asp-route-sortBy="Amount"
-                           asp-route-sortDescending="@Model.NextSortDescending("Amount")"
-                           asp-route-statusFilter="@Model.StatusFilter"
-                           asp-route-accountFilter="@Model.AccountFilter"
-                           asp-route-playerFilter="@Model.PlayerFilter"
+                           asp-all-route-data='Model.GetSortRoute("Amount")'
                            class="text-decoration-none text-reset">
                             Værdi @Model.SortIndicator("Amount")
                         </a>
                     </th>
                     <th scope="col">
                         <a asp-page="./Index"
-                           asp-route-sortBy="ExpiryDate"
-                           asp-route-sortDescending="@Model.NextSortDescending("ExpiryDate")"
-                           asp-route-statusFilter="@Model.StatusFilter"
-                           asp-route-accountFilter="@Model.AccountFilter"
-                           asp-route-playerFilter="@Model.PlayerFilter"
+                           asp-all-route-data='Model.GetSortRoute("ExpiryDate")'
                            class="text-decoration-none text-reset">
                             Udløbsdato @Model.SortIndicator("ExpiryDate")
                         </a>
                     </th>
                     <th scope="col">
                         <a asp-page="./Index"
-                           asp-route-sortBy="Terms"
-                           asp-route-sortDescending="@Model.NextSortDescending("Terms")"
-                           asp-route-statusFilter="@Model.StatusFilter"
-                           asp-route-accountFilter="@Model.AccountFilter"
-                           asp-route-playerFilter="@Model.PlayerFilter"
+                           asp-all-route-data='Model.GetSortRoute("Terms")'
                            class="text-decoration-none text-reset">
                             Vilkår @Model.SortIndicator("Terms")
                         </a>
@@ -222,11 +261,7 @@
                     <th scope="col">
                         <div class="d-flex flex-column gap-1">
                             <a asp-page="./Index"
-                               asp-route-sortBy="IsUsed"
-                               asp-route-sortDescending="@Model.NextSortDescending("IsUsed")"
-                               asp-route-statusFilter="@Model.StatusFilter"
-                               asp-route-accountFilter="@Model.AccountFilter"
-                               asp-route-playerFilter="@Model.PlayerFilter"
+                               asp-all-route-data='Model.GetSortRoute("IsUsed")'
                                class="text-decoration-none text-reset">
                                 @Model.SortIndicator("IsUsed")
                             </a>
@@ -234,8 +269,15 @@
                             <form method="get" class="m-0">
                                 <input type="hidden" name="sortBy" value="@Model.SortBy" />
                                 <input type="hidden" name="sortDescending" value="@Model.SortDescending.ToString().ToLowerInvariant()" />
-                                <input type="hidden" name="accountFilter" value="@Model.AccountFilter" />
                                 <input type="hidden" name="playerFilter" value="@Model.PlayerFilter" />
+                                @if (!Model.IsAllAccountsSelected)
+                                {
+                                    <input type="hidden" name="accountFilterSubmitted" value="true" />
+                                    @foreach (var account in Model.AccountFilter)
+                                    {
+                                        <input type="hidden" name="accountFilter" value="@account" />
+                                    }
+                                }
 
                                 <select name="statusFilter"
                                         class="form-select form-select-sm"
@@ -311,9 +353,16 @@
                                     <input type="hidden" name="sortBy" value="@Model.SortBy" />
                                     <input type="hidden" name="sortDescending" value="@Model.SortDescending.ToString().ToLowerInvariant()" />
                                     <input type="hidden" name="statusFilter" value="@Model.StatusFilter" />
-                                    <input type="hidden" name="accountFilter" value="@Model.AccountFilter" />
                                     <input type="hidden" name="playerFilter" value="@Model.PlayerFilter" />
                                     <input type="hidden" name="pageNumber" value="@Model.PageNumber" />
+                                    @if (!Model.IsAllAccountsSelected)
+                                    {
+                                        <input type="hidden" name="accountFilterSubmitted" value="true" />
+                                        @foreach (var account in Model.AccountFilter)
+                                        {
+                                            <input type="hidden" name="accountFilter" value="@account" />
+                                        }
+                                    }
                                     <button type="submit"
                                             class="btn btn-sm btn-outline-success text-nowrap mark-as-used-button">
                                         Markér som brugt
@@ -425,8 +474,15 @@
                     <input type="hidden" name="sortDescending" value="@Model.SortDescending.ToString().ToLowerInvariant()" />
                     <input type="hidden" name="pageNumber" value="@Model.PageNumber" />
                     <input type="hidden" name="statusFilter" value="@Model.StatusFilter" />
-                    <input type="hidden" name="accountFilter" value="@Model.AccountFilter" />
                     <input type="hidden" name="playerFilter" value="@Model.PlayerFilter" />
+                    @if (!Model.IsAllAccountsSelected)
+                    {
+                        <input type="hidden" name="accountFilterSubmitted" value="true" />
+                        @foreach (var account in Model.AccountFilter)
+                        {
+                            <input type="hidden" name="accountFilter" value="@account" />
+                        }
+                    }
                     <button type="submit" class="btn btn-danger">
                         <span class="me-1">Slet</span>
                     </button>

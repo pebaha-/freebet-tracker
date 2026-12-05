@@ -17,7 +17,10 @@ public class IndexModel(IFreebetRepository repository, IReminderPauseStore remin
 
     public string StatusFilter { get; private set; } = "All";
 
-    public string AccountFilter { get; private set; } = "All";
+    public IReadOnlyList<string> AccountFilter { get; private set; } = [];
+
+    public bool IsAllAccountsSelected =>
+        AccountOptions.Count == 0 || AccountFilter.Count == AccountOptions.Count;
 
     public string PlayerFilter { get; private set; } = "All";
 
@@ -71,13 +74,13 @@ public class IndexModel(IFreebetRepository repository, IReminderPauseStore remin
         return SortDescending ? " ▼" : " ▲";
     }
 
-
     public async Task OnGetAsync(
         string? sortBy,
         bool sortDescending,
         string? statusFilter,
-        string? accountFilter,
-        string? playerFilter,
+        List<string>? accountFilter,
+        bool accountFilterSubmitted = false,
+        string? playerFilter = null,
         int pageNumber = 1,
         CancellationToken cancellationToken = default)
     {
@@ -118,7 +121,7 @@ public class IndexModel(IFreebetRepository repository, IReminderPauseStore remin
 
         var statusFilteredList = statusFilteredFreebets.ToList();
 
-        // 2. Byg Konto- og Spiller-dropdowns ud fra statusfiltrerede freebets.
+        // 2. Byg Konto- og Spiller-filtre ud fra statusfiltrerede freebets.
         //    Filtrene påvirker ikke hinandens valgmuligheder.
         AccountOptions = statusFilteredList
             .Select(f => f.Account)
@@ -135,18 +138,31 @@ public class IndexModel(IFreebetRepository repository, IReminderPauseStore remin
             .ToList();
 
         // 3. Normalisér de valgte filtre mod de aktuelle muligheder.
-        //    Hvis et filter ikke længere findes efter statusskiftet,
-        //    falder det tilbage til "All".
-        AccountFilter = NormalizeFilter(accountFilter, AccountOptions);
+        //    Som default er alle konti valgt.
+        if (!accountFilterSubmitted && (accountFilter is null || accountFilter.Count == 0))
+        {
+            AccountFilter = AccountOptions.ToList();
+        }
+        else
+        {
+            var normalized = NormalizeMultiFilter(accountFilter, AccountOptions);
+
+            // Hvis brugeren havde valgt specifikke konti, men ingen af dem findes efter statusskift,
+            // falder filteret tilbage til alle konti.
+            AccountFilter = normalized.Count == 0 && accountFilter is { Count: > 0 }
+                ? AccountOptions.ToList()
+                : normalized;
+        }
+
         PlayerFilter = NormalizeFilter(playerFilter, PlayerOptions);
 
         // 4. Anvend Konto- og Spiller-filtrene.
         IEnumerable<Freebet> filteredFreebets = statusFilteredList;
 
-        if (AccountFilter != "All")
+        if (!IsAllAccountsSelected)
         {
             filteredFreebets = filteredFreebets.Where(f =>
-                string.Equals(f.Account, AccountFilter, StringComparison.OrdinalIgnoreCase));
+                AccountFilter.Contains(f.Account, StringComparer.OrdinalIgnoreCase));
         }
 
         if (PlayerFilter != "All")
@@ -200,6 +216,52 @@ public class IndexModel(IFreebetRepository repository, IReminderPauseStore remin
         ];
     }
 
+    private static IReadOnlyList<string> NormalizeMultiFilter(
+        IEnumerable<string>? filters,
+        IReadOnlyList<string> options)
+    {
+        if (filters is null)
+        {
+            return [];
+        }
+
+        var normalized = new List<string>();
+
+        foreach (var raw in filters)
+        {
+            if (string.IsNullOrWhiteSpace(raw) || string.Equals(raw, "All", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var directMatch = options.FirstOrDefault(option =>
+                string.Equals(option, raw, StringComparison.OrdinalIgnoreCase));
+
+            if (directMatch is not null)
+            {
+                if (!normalized.Contains(directMatch, StringComparer.OrdinalIgnoreCase))
+                {
+                    normalized.Add(directMatch);
+                }
+
+                continue;
+            }
+
+            foreach (var part in raw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                var match = options.FirstOrDefault(option =>
+                    string.Equals(option, part, StringComparison.OrdinalIgnoreCase));
+
+                if (match is not null && !normalized.Contains(match, StringComparer.OrdinalIgnoreCase))
+                {
+                    normalized.Add(match);
+                }
+            }
+        }
+
+        return normalized;
+    }
+
     private static string NormalizeFilter(string? filter, IReadOnlyList<string> options)
     {
         if (string.IsNullOrWhiteSpace(filter) || string.Equals(filter, "All", StringComparison.OrdinalIgnoreCase))
@@ -215,8 +277,9 @@ public class IndexModel(IFreebetRepository repository, IReminderPauseStore remin
         string? sortBy,
         bool sortDescending,
         string? statusFilter,
-        string? accountFilter,
-        string? playerFilter,
+        List<string>? accountFilter,
+        bool accountFilterSubmitted = false,
+        string? playerFilter = null,
         int pageNumber = 1,
         CancellationToken cancellationToken = default)
     {
@@ -237,6 +300,7 @@ public class IndexModel(IFreebetRepository repository, IReminderPauseStore remin
             sortDescending,
             statusFilter,
             accountFilter,
+            accountFilterSubmitted = accountFilterSubmitted ? (bool?)true : null,
             playerFilter,
             pageNumber
         });
@@ -247,8 +311,9 @@ public class IndexModel(IFreebetRepository repository, IReminderPauseStore remin
         string? sortBy,
         bool sortDescending,
         string? statusFilter,
-        string? accountFilter,
-        string? playerFilter,
+        List<string>? accountFilter,
+        bool accountFilterSubmitted = false,
+        string? playerFilter = null,
         int pageNumber = 1,
         CancellationToken cancellationToken = default)
     {
@@ -271,6 +336,7 @@ public class IndexModel(IFreebetRepository repository, IReminderPauseStore remin
             sortDescending,
             statusFilter,
             accountFilter,
+            accountFilterSubmitted = accountFilterSubmitted ? (bool?)true : null,
             playerFilter,
             pageNumber
         });
@@ -330,6 +396,21 @@ public class IndexModel(IFreebetRepository repository, IReminderPauseStore remin
         return [1, null, PageNumber - 1, PageNumber, PageNumber + 1, null, TotalPages];
     }
 
+    public Dictionary<string, string> GetSortRoute(string column)
+    {
+        var route = new Dictionary<string, string>
+        {
+            ["sortBy"] = column,
+            ["sortDescending"] = NextSortDescending(column).ToString().ToLowerInvariant(),
+            ["statusFilter"] = StatusFilter,
+            ["playerFilter"] = PlayerFilter
+        };
+
+        AddAccountFilterToRoute(route);
+
+        return route;
+    }
+
     public Dictionary<string, string> GetPageRoute(int pageNumber)
     {
         var route = new Dictionary<string, string>
@@ -337,9 +418,10 @@ public class IndexModel(IFreebetRepository repository, IReminderPauseStore remin
             ["pageNumber"] = pageNumber.ToString(),
             ["sortDescending"] = SortDescending.ToString().ToLowerInvariant(),
             ["statusFilter"] = StatusFilter,
-            ["accountFilter"] = AccountFilter,
             ["playerFilter"] = PlayerFilter
         };
+
+        AddAccountFilterToRoute(route);
 
         if (!string.IsNullOrEmpty(SortBy))
         {
@@ -347,5 +429,20 @@ public class IndexModel(IFreebetRepository repository, IReminderPauseStore remin
         }
 
         return route;
+    }
+
+    private void AddAccountFilterToRoute(Dictionary<string, string> route)
+    {
+        if (IsAllAccountsSelected)
+        {
+            return;
+        }
+
+        route["accountFilterSubmitted"] = "true";
+
+        if (AccountFilter.Count > 0)
+        {
+            route["accountFilter"] = string.Join(",", AccountFilter);
+        }
     }
 }

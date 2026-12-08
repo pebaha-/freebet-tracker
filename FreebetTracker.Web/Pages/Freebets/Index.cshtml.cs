@@ -24,9 +24,9 @@ public class IndexModel(IFreebetRepository repository, IReminderPauseStore remin
 
     public string PlayerFilter { get; private set; } = "All";
 
-    public string SortBy { get; private set; } = "ExpiryDate";
+    public string SortBy { get; private set; } = "Priority";
 
-    public bool SortDescending { get; private set; }
+    public bool SortDescending { get; private set; } = true;
 
     public int PageNumber { get; private set; } = 1;
 
@@ -94,18 +94,28 @@ public class IndexModel(IFreebetRepository repository, IReminderPauseStore remin
             _ => "Unused"
         };
 
-        SortBy = sortBy?.ToLowerInvariant() switch
+        var normalizedSortBy = sortBy?.ToLowerInvariant() switch
         {
             "account" => "Account",
             "player" => "Player",
             "amount" => "Amount",
             "expirydate" => "ExpiryDate",
             "terms" => "Terms",
+            "priority" => "Priority",
             "isused" => "IsUsed",
-            _ => "ExpiryDate"
+            _ => null
         };
 
-        SortDescending = sortDescending;
+        if (normalizedSortBy is null)
+        {
+            SortBy = "Priority";
+            SortDescending = true;
+        }
+        else
+        {
+            SortBy = normalizedSortBy;
+            SortDescending = sortDescending;
+        }
 
         var freebets = (await repository.GetAllAsync(cancellationToken)).ToList();
 
@@ -171,7 +181,7 @@ public class IndexModel(IFreebetRepository repository, IReminderPauseStore remin
                 string.Equals(f.Player, PlayerFilter, StringComparison.OrdinalIgnoreCase));
         }
 
-        // 5. Sortér som hidtil.
+        // 5. Sortér.
         var sorted = SortBy switch
         {
             "Account" => SortDescending
@@ -194,11 +204,17 @@ public class IndexModel(IFreebetRepository repository, IReminderPauseStore remin
                 ? filteredFreebets.OrderByDescending(f => f.Terms)
                 : filteredFreebets.OrderBy(f => f.Terms),
 
+            "Priority" => SortDescending
+                ? filteredFreebets.OrderByDescending(f => f.Priority).ThenBy(f => f.ExpiryDate)
+                : filteredFreebets.OrderBy(f => f.Priority).ThenBy(f => f.ExpiryDate),
+
             "IsUsed" => SortDescending
                 ? filteredFreebets.OrderByDescending(f => f.IsUsed)
                 : filteredFreebets.OrderBy(f => f.IsUsed),
 
-            _ => filteredFreebets.OrderBy(f => f.ExpiryDate)
+            _ => filteredFreebets
+                .OrderByDescending(f => f.Priority)
+                .ThenBy(f => f.ExpiryDate)
         };
 
         var sortedList = sorted.ToList();

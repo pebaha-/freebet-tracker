@@ -1,4 +1,5 @@
 ﻿@page
+@using FreebetTracker.Web.Models
 @model FreebetTracker.Web.Pages.Freebets.IndexModel
 
 @{
@@ -97,6 +98,7 @@
     <div class="table-responsive">
         <table class="freebets-table table table-hover align-middle">
             <colgroup>
+                <col>
                 <col>
                 <col>
                 <col>
@@ -257,6 +259,13 @@
                             Vilkår @Model.SortIndicator("Terms")
                         </a>
                     </th>
+                    <th scope="col">
+                        <a asp-page="./Index"
+                           asp-all-route-data='Model.GetSortRoute("Priority")'
+                           class="text-decoration-none text-reset">
+                            Prioritet @Model.SortIndicator("Priority")
+                        </a>
+                    </th>
 
                     <th scope="col">
                         <div class="d-flex flex-column gap-1">
@@ -321,6 +330,9 @@
                         </td>
                         <td>
                             @(freebet.Terms ?? "—")
+                        </td>
+                        <td>
+                            @Html.DisplayFor(_ => freebet.Priority)
                         </td>
                         <td>
                             @if (freebet.IsUsed)

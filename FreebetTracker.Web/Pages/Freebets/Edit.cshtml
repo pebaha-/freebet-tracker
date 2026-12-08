@@ -1,4 +1,5 @@
 ﻿@page "{id}"
+@using FreebetTracker.Web.Models
 @model FreebetTracker.Web.Pages.Freebets.EditModel
 
 @{
@@ -63,6 +64,15 @@
         <label asp-for="Input.Terms" class="form-label"></label>
         <textarea asp-for="Input.Terms" class="form-control" rows="3"></textarea>
         <span asp-validation-for="Input.Terms" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Input.Priority" class="form-label"></label>
+        <select asp-for="Input.Priority"
+                asp-items="Html.GetEnumSelectList<FreebetPriority>()"
+                class="form-select">
+        </select>
+        <span asp-validation-for="Input.Priority" class="text-danger"></span>
     </div>
 
     <div class="mb-3">

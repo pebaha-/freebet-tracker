@@ -17,4 +17,6 @@ public sealed class Freebet
     public string? Terms { get; set; }
 
     public bool IsUsed { get; set; } = false;
+
+    public FreebetPriority Priority { get; set; } = FreebetPriority.Normal;
 }

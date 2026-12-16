@@ -49,6 +49,7 @@ public class EditModel(IFreebetRepository repository, IFreebetSuggestionService 
             ExpiryDate = freebet.ExpiryDate.Date,
             ExpiryTime = freebet.ExpiryTimeSpecified ? TimeOnly.FromDateTime(freebet.ExpiryDate) : null,
             Terms = freebet.Terms,
+            Priority = freebet.Priority,
             IsUsed = freebet.IsUsed
         };
 

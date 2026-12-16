@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using Azure.Data.Tables;
 using FreebetTracker.Web.Models;
+using static FreebetTracker.Web.Models.Freebet;
 
 namespace FreebetTracker.Web.Data;
 
@@ -17,6 +18,7 @@ internal static class FreebetTableEntityMapper
             ["Amount"] = freebet.Amount.ToString(CultureInfo.InvariantCulture),
             ["ExpiryDate"] = freebet.ExpiryDate.ToString("O", CultureInfo.InvariantCulture),
             ["ExpiryTimeSpecified"] = freebet.ExpiryTimeSpecified,
+            ["Priority"] = (int)freebet.Priority,
             ["IsUsed"] = freebet.IsUsed
         };
 
@@ -32,6 +34,10 @@ internal static class FreebetTableEntityMapper
     {
         var expiryDate = DateTime.Parse(GetString(entity, "ExpiryDate"), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
         var expiryTimeSpecified = entity.GetBoolean("ExpiryTimeSpecified") ?? false;
+        var rawPriority = entity.GetInt32("Priority");
+        var priority = rawPriority is int value && Enum.IsDefined(typeof(FreebetPriority), value)
+            ? (FreebetPriority)value
+            : FreebetPriority.Normal;
 
         if (!expiryTimeSpecified)
         {
@@ -47,6 +53,7 @@ internal static class FreebetTableEntityMapper
             ExpiryDate = expiryDate,
             ExpiryTimeSpecified = expiryTimeSpecified,
             Terms = GetOptionalString(entity, "Terms"),
+            Priority = priority,
             IsUsed = entity.TryGetValue("IsUsed", out var isUsed)
                 && isUsed is bool used
                 && used

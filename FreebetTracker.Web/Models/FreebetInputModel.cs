@@ -32,6 +32,8 @@ public class FreebetInputModel
     [Display(Name = "Vilkår")]
     public string? Terms { get; set; }
 
+    [Display(Name = "Prioritet")]
+    public FreebetPriority Priority { get; set; } = FreebetPriority.Normal;
 
     public Freebet ToFreebet(string? id = null, bool isUsed = false)
     {
@@ -46,6 +48,7 @@ public class FreebetInputModel
             ExpiryDate = expiryTimeSpecified ? expiryDate.Add(ExpiryTime!.Value.ToTimeSpan()) : expiryDate.AddDays(1).AddTicks(-1),
             ExpiryTimeSpecified = expiryTimeSpecified,
             Terms = string.IsNullOrWhiteSpace(Terms) ? null : Terms.Trim(),
+            Priority = Priority,
             IsUsed = isUsed
         };
 

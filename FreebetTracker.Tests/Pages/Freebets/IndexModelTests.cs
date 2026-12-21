@@ -390,7 +390,7 @@ public sealed class IndexModelTests
     }
 
     [TestMethod]
-    public async Task OnGetAsync_UnknownSortColumn_FallsBackToExpiryDate()
+    public async Task OnGetAsync_UnknownSortColumn_FallsBackToPriority()
     {
         var repository = new FakeFreebetRepository();
         repository.Freebets.AddRange(
@@ -409,8 +409,8 @@ public sealed class IndexModelTests
             accountFilter: null,
             cancellationToken: CancellationToken.None);
 
-        Assert.AreEqual("ExpiryDate", model.SortBy);
-        CollectionAssert.AreEqual(new[] { "early", "late" }, model.Freebets.Select(f => f.Id).ToArray());
+        Assert.AreEqual("Priority", model.SortBy);
+        Assert.IsTrue(model.SortDescending);
     }
 
     [TestMethod]
@@ -509,10 +509,12 @@ public sealed class IndexModelTests
     }
 
     [TestMethod]
-    public void NextSortDescending_SameColumnAscending_ReturnsTrue()
+    public async Task NextSortDescending_SameColumnAscending_ReturnsTrue()
     {
         var reminderPauseStore = new FakeReminderPauseStore();
         var model = new IndexModel(new FakeFreebetRepository(), reminderPauseStore);
+
+        await model.OnGetAsync("ExpiryDate", false, null, null);
 
         Assert.IsTrue(model.NextSortDescending("ExpiryDate"));
     }

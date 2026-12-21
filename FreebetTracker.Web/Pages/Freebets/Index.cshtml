@@ -1,4 +1,5 @@
 ﻿@page
+@using FreebetTracker.Web.Models
 @model FreebetTracker.Web.Pages.Freebets.IndexModel
 
 @{
@@ -97,6 +98,7 @@
     <div class="table-responsive">
         <table class="freebets-table table table-hover align-middle">
             <colgroup>
+                <col style="width: 170px">
                 <col>
                 <col>
                 <col>
@@ -124,7 +126,7 @@
                                 <input type="hidden" name="accountFilterSubmitted" value="true" />
 
                                 <div class="dropdown">
-                                    <button class="form-select form-select-sm text-start"
+                                    <button class="form-select form-select-sm text-start text-nowrap
                                             type="button"
                                             id="accountFilterDropdown"
                                             data-bs-toggle="dropdown"
@@ -257,6 +259,13 @@
                             Vilkår @Model.SortIndicator("Terms")
                         </a>
                     </th>
+                    <th scope="col">
+                        <a asp-page="./Index"
+                           asp-all-route-data='Model.GetSortRoute("Priority")'
+                           class="text-decoration-none text-reset">
+                            Prioritet @Model.SortIndicator("Priority")
+                        </a>
+                    </th>
 
                     <th scope="col">
                         <div class="d-flex flex-column gap-1">
@@ -321,6 +330,9 @@
                         </td>
                         <td>
                             @(freebet.Terms ?? "—")
+                        </td>
+                        <td>
+                            @Html.DisplayFor(_ => freebet.Priority)
                         </td>
                         <td>
                             @if (freebet.IsUsed)

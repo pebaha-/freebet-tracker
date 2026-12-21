@@ -1,4 +1,5 @@
 ﻿@page
+@using FreebetTracker.Web.Models
 @model FreebetTracker.Web.Pages.Freebets.CreateModel
 
 @{
@@ -63,10 +64,49 @@
         <span asp-validation-for="Input.Terms" class="text-danger"></span>
     </div>
 
+    <div class="mb-3">
+        <label asp-for="Input.Priority" class="form-label"></label>
+        <select asp-for="Input.Priority"
+                asp-items="Html.GetEnumSelectList<FreebetPriority>()"
+                class="form-select">
+        </select>
+        <span asp-validation-for="Input.Priority" class="text-danger"></span>
+    </div>
+
     <button type="submit" class="btn btn-primary">Gem freebet</button>
     <a asp-page="./Index" class="btn btn-secondary">Annuller</a>
 </form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const accountInput = document.getElementById("Input_Account");
+            const accountSuggestions = document.getElementById("accountSuggestions");
+            const prioritySelect = document.getElementById("Input_Priority");
+
+            if (!accountInput || !prioritySelect) return;
+
+            let lastAccountValue = accountInput.value;
+
+            function syncPriorityFromAccount() {
+                const currentValue = accountInput.value;
+                if (currentValue === lastAccountValue) return;
+
+                lastAccountValue = currentValue;
+                const isBet25 = currentValue.trim().toLowerCase().includes("bet25");
+                prioritySelect.value = isBet25
+                    ? "@((int)FreebetPriority.High)"
+                    : "@((int)FreebetPriority.Normal)";
+            }
+
+            accountInput.addEventListener("input", syncPriorityFromAccount);
+            accountInput.addEventListener("change", syncPriorityFromAccount);
+
+            if (accountSuggestions) {
+                accountSuggestions.addEventListener("click", () => setTimeout(syncPriorityFromAccount, 0));
+                accountSuggestions.addEventListener("mousedown", () => setTimeout(syncPriorityFromAccount, 0));
+            }
+        });
+    </script>
 }

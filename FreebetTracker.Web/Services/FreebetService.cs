@@ -11,7 +11,8 @@ public class FreebetService
         var eligible = freebets
             .Where(f => !f.IsUsed && f.ExpiryDate >= currentTime)
             .Where(f => pausedUntil is null || f.ExpiryDate <= pausedUntil.Value)
-            .OrderBy(f => f.ExpiryDate)
+            .OrderByDescending(f => f.Priority)
+            .ThenBy(f => f.ExpiryDate)
             .ThenBy(f => f.Account)
             .ToList();
 
